@@ -21,7 +21,7 @@ import kotlin.math.roundToInt
 
 /** A transient message. Replacing the text starts a fresh reading interval. */
 internal class SkydiveAnnouncement(context: Context, private val durationMs: Long,
-    private val besideCursor: Boolean = false) : LinearLayout(context) {
+    private val besideCursor: Boolean = false, private val onDismiss: (() -> Unit)? = null) : LinearLayout(context) {
     private fun dp(v: Int) = (v * resources.displayMetrics.density).roundToInt()
     private val words = TextView(context).apply {
         maxLines = 5
@@ -121,6 +121,7 @@ internal class SkydiveAnnouncement(context: Context, private val durationMs: Lon
         fading = false
         alpha = 1f
         words.text = null
+        onDismiss?.invoke()
     }
 
     override fun onDetachedFromWindow() {

@@ -6,6 +6,7 @@ import android.view.*
 import android.view.WindowManager.LayoutParams.*
 import android.widget.*
 import inc.`fun`.joyride.R
+import inc.`fun`.joyride.ReplyReader
 import org.json.JSONObject
 import kotlin.math.roundToInt
 
@@ -21,7 +22,8 @@ internal class SkydiveOverlays(private val ax: SkydiveWindows, announcementMs: L
     }
     private val topInset = wm.maximumWindowMetrics.windowInsets.getInsetsIgnoringVisibility(
         WindowInsets.Type.statusBars() or WindowInsets.Type.displayCutout()).top
-    private val banner = SkydiveAnnouncement(ax, announcementMs)
+    private var reader: ReplyReader? = null
+    private val banner = SkydiveAnnouncement(ax, announcementMs) { reader?.replies?.expire() }
     private val ink = SkydiveInk(ax)
     private val pointer = SkydivePointer(ax)
     private val layer = FrameLayout(ax).apply {
@@ -35,6 +37,7 @@ internal class SkydiveOverlays(private val ax: SkydiveWindows, announcementMs: L
     init {
         pointer.connecting()
         wm.addView(layer, layout(MATCH_PARENT, MATCH_PARENT, FLAG_NOT_TOUCHABLE or FLAG_KEEP_SCREEN_ON))
+        reader = ReplyReader.open(ax)
     }
 
     fun connected(voice: Boolean) {
@@ -43,12 +46,18 @@ internal class SkydiveOverlays(private val ax: SkydiveWindows, announcementMs: L
 
     fun dismissGreeting() = pointer.dismissGreeting()
 
-    fun announce(value: String) = banner.show(value).also { if (it) pointer.dismissGreeting() }
+    fun announce(value: String): Boolean {
+        if (!banner.show(value)) return false
+        pointer.dismissGreeting()
+        reader?.replies?.show(value)
+        return true
+    }
 
     fun draw(params: JSONObject, width: Int, height: Int): Boolean {
         if (!layer.isAttachedToWindow) return false
         if (params.optBoolean("clear")) {
             ink.clear()
+            reader?.replies?.clear()
             banner.dismiss()
             return true
         }
@@ -62,6 +71,7 @@ internal class SkydiveOverlays(private val ax: SkydiveWindows, announcementMs: L
     fun targetChanged(available: Boolean) {
         ink.clear()
         pointer.targetChanged(available)
+        reader?.replies?.clear()
         banner.dismiss()
     }
 
@@ -99,6 +109,8 @@ internal class SkydiveOverlays(private val ax: SkydiveWindows, announcementMs: L
     }
 
     override fun close() {
+        reader?.close()
+        reader = null
         targetChanged(false)
         if (layer.parent != null) wm.removeViewImmediate(layer)
     }

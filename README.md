@@ -21,6 +21,10 @@ https://github.com/user-attachments/assets/b813320c-8d24-4f45-96f4-c1636f3f0c61
 
 On Samsung Galaxy, go to **Accessibility → Installed apps → Joyride Controls** and turn on the top switch.
 
+To hear Joy’s banner replies, open **••• → Reply voice** before starting a session. Tap an installed voice to preview it, then tap **OK** to save. Choose **Off** to return to silent replies (the default).
+
+Joyride sends banner text to your Android text-to-speech engine using a voice marked as available offline. If your chosen voice is unavailable, replies stay on screen. Use headphones to keep speech out of the microphone.
+
 To launch from Quick Settings, open the **•••** menu, choose **Add to Quick Settings**, and confirm. Tap the Joyride tile to start a session. When it shows **Active**, tap it again to stop sharing.
 
 To add a home screen widget, open the **•••** menu and choose [**Add Widget to Home**](docs/widget.png). Tap Joy in the widget to start a session. The widget stays empty until the session ends and Joy returns.
