@@ -10,6 +10,20 @@
     <string name="home_credit">An experiment by <a href="https://x.com/fundotinc">fun.inc</a>\nNot affiliated with OpenAI</string>
     <string name="more_options">More options</string>
     <string name="reply_voice">Reply voice</string>
+    <string name="voice_notice">Optional AI voice. ChatGPT still decides what to say and do. Preview sends a sample. Enabling sends Joy’s banner text to the OpenAI API for speech. Both use separately billed API credits. Your key is encrypted on this device.</string>
+    <string name="voice_key">OpenAI API key</string>
+    <string name="voice_replace">New key (blank keeps saved key)</string>
+    <string name="voice_preview">Preview voice</string>
+    <string name="voice_device">Choose an offline voice</string>
+    <string name="voice_skip">Skip for now</string>
+    <string name="voice_enable">Enable</string>
+    <string name="voice_save">Save</string>
+    <string name="voice_remove">Remove key</string>
+    <string name="voice_key_invalid">Enter a valid OpenAI API key.</string>
+    <string name="voice_store_error">Couldn’t save the key on this device.</string>
+    <string name="voice_key_rejected">Check your OpenAI API key and audio model access in Reply voice.</string>
+    <string name="voice_limit">OpenAI API limit reached. Check your API credits or try again later.</string>
+    <string name="voice_failed">Couldn’t play this reply. You can still read it on screen.</string>
     <string name="voice_off">Off</string>
     <string name="loading_voices">Loading voices…</string>
     <string name="no_voices">No offline voices installed</string>

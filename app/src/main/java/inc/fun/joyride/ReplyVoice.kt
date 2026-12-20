@@ -101,7 +101,10 @@ internal fun chooseReplyVoice(activity: Activity): AlertDialog {
             }
         }
         .setNegativeButton(android.R.string.cancel, null)
-        .setPositiveButton(android.R.string.ok) { _, _ -> settings.edit().putString(KEY, selected).apply() }
+        .setPositiveButton(android.R.string.ok) { _, _ ->
+            VoiceSettings(activity).remove()
+            settings.edit().putString(KEY, selected).apply()
+        }
         .setOnDismissListener { preview.close() }
         .show()
     preview = ReplyVoice(activity) { voices ->
@@ -119,7 +122,7 @@ internal fun chooseReplyVoice(activity: Activity): AlertDialog {
 }
 
 // The visible banner can change or disappear while the speech engine is starting.
-internal class SpokenReplies(private val stop: () -> Unit) {
+internal class SpokenReplies(private val onExpire: () -> Unit = {}, private val stop: () -> Unit) {
     private var current: String? = null
     private var speak: ((String) -> Unit)? = null
     private var playing = false
@@ -141,6 +144,7 @@ internal class SpokenReplies(private val stop: () -> Unit) {
 
     // Let an utterance finish after the banner times out, but never start it late.
     fun expire() {
+        onExpire()
         current = null
     }
 
@@ -151,13 +155,21 @@ internal class SpokenReplies(private val stop: () -> Unit) {
     }
 }
 
-internal class ReplyReader private constructor(context: Context, id: String) : AutoCloseable {
-    companion object {
-        fun open(context: Context) = context.preferences().getString(KEY, null)?.let { ReplyReader(context, it) }
-    }
+internal interface ReplyReader : AutoCloseable {
+    val replies: SpokenReplies
 
+    companion object {
+        fun open(context: Context): ReplyReader? {
+            val settings = VoiceSettings(context)
+            settings.voice?.let { return OpenAiSpeech(context, it, settings::read) }
+            return context.preferences().getString(KEY, null)?.let { DeviceReader(context, it) }
+        }
+    }
+}
+
+private class DeviceReader(context: Context, id: String) : ReplyReader {
     private val voice: ReplyVoice = ReplyVoice(context) { voices -> select(voices, id, context) }
-    val replies = SpokenReplies(voice::stop)
+    override val replies = SpokenReplies(stop = voice::stop)
 
     private fun select(voices: List<Voice>, id: String, context: Context) {
         val selected = voices.firstOrNull { voice.id(it) == id }

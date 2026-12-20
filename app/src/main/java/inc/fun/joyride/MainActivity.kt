@@ -231,6 +231,8 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 if (!widgetStart && !live && !pendingStart && message.isEmpty() && visible.value === this) {
+                    if (!setup.getBoolean("voiceSetupShown", false) && !signing && dialog?.isShowing != true)
+                        voiceOptions(first = true)
                     offerWidget = offerWidget || StartWidget.takeOffer(this, setup)
                 }
                 val status = if (controlsWait.deadline != 0L) getString(R.string.controls_wait) else message
@@ -400,11 +402,16 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun voiceOptions(first: Boolean) {
+        dialog = voiceSettings(this, first) { dialog = chooseReplyVoice(this) }
+        setup.edit().putBoolean("voiceSetupShown", true).apply()
+    }
+
     private fun options(anchor: View) {
         if (live || pendingStart || signing || popup != null) return
         val options = PopupMenu(this, anchor, Gravity.END, 0, R.style.InstantPopupMenu)
         options.menu.add(R.string.reply_voice).setOnMenuItemClickListener {
-            dialog = chooseReplyVoice(this)
+            voiceOptions(first = false)
             true
         }
         options.menu.add(R.string.add_widget).setOnMenuItemClickListener {

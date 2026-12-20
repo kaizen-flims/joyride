@@ -45,13 +45,14 @@ class SetupTest {
         assumeFalse(account.contains("session"))
         val saved = setup.all
         try {
-            setup.edit().putBoolean("welcomed", welcomed).putBoolean("finished", finished).commit()
+            setup.edit().putBoolean("welcomed", welcomed).putBoolean("finished", finished)
+                .putBoolean("voiceSetupShown", true).commit()
             if (signedIn) account.edit().putString("session", "test-only").commit()
             body()
         } finally {
             if (account.getString("session", null) == "test-only") account.edit().remove("session").commit()
             val editor = setup.edit()
-            for (key in listOf("welcomed", "finished", "widget_offer")) {
+            for (key in listOf("welcomed", "finished", "widget_offer", "voiceSetupShown")) {
                 editor.remove(key)
                 (saved[key] as? Boolean)?.let { editor.putBoolean(key, it) }
             }
@@ -253,6 +254,33 @@ class SetupTest {
                 assertTrue(a.button("Enable app access").isEnabled)
                 a.button("Skip for now").performClick()
                 assertTrue(a.button("Start").isEnabled)
+            }
+        }
+    }
+
+    @Test fun firstHomeOffersSpeechOnceWithoutRequiringAKey() = withSetup(true, true, true) {
+        assumeFalse(account.contains(VoiceSettings.KEY))
+        setup.edit().remove("voiceSetupShown").commit()
+        fun voiceFields() = WindowInspector.getGlobalWindowViews().asSequence()
+            .flatMap { it.descendants() }.filterIsInstance<EditText>().filter { it.isShown }
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            scenario.onActivity { a ->
+                val field = voiceFields().single()
+                assertFalse(field.isSaveEnabled)
+                assertTrue(field.text.isEmpty())
+                assertEquals("OpenAI API key", field.hint.toString())
+                val buttons = field.rootView.descendants().filterIsInstance<Button>()
+                buttons.single { it.text.toString() == "Enable" }.performClick()
+                assertNotNull(field.error)
+                buttons.single { it.text.toString() == "Skip for now" }.performClick()
+                assertTrue(a.button("Start").isEnabled)
+            }
+            scenario.recreate()
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            scenario.onActivity {
+                assertTrue(voiceFields().none())
+                assertFalse(account.contains(VoiceSettings.KEY))
             }
         }
     }

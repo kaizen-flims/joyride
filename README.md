@@ -21,9 +21,18 @@ https://github.com/user-attachments/assets/b813320c-8d24-4f45-96f4-c1636f3f0c61
 
 On Samsung Galaxy, go to **Accessibility → Installed apps → Joyride Controls** and turn on the top switch.
 
-To hear Joy’s banner replies, open **••• → Reply voice** before starting a session. Tap an installed voice to preview it, then tap **OK** to save. Choose **Off** to return to silent replies (the default).
+### Spoken replies
 
-Joyride sends banner text to your Android text-to-speech engine using a voice marked as available offline. If your chosen voice is unavailable, replies stay on screen. Use headphones to keep speech out of the microphone.
+The first time you reach Home, choose a reply voice or tap **Skip for now**. Reopen **••• → Reply voice** before starting a session to change it. ChatGPT handles the task. The optional speech feature reads Joy’s banner replies aloud using an AI-generated voice.
+
+- **OpenAI** — Enter your own OpenAI API key, choose a voice and tap **Enable**. **Preview voice** sends a sample. Each preview and spoken reply uses separately billed API credits. A ChatGPT subscription does not include these requests by default.
+- **Offline** — Tap **Choose an offline voice**, then tap an installed Android voice to preview it. Choose **OK** to save or select **Off** for silent replies. Saving an offline choice removes the OpenAI key.
+
+The OpenAI option sends the current banner text, which may contain private information, with fixed narration instructions to OpenAI’s audio model. It sends no screen frames, microphone data, chat history or controls through the speech request. Audio plays only if its returned transcript matches the banner after whitespace normalization. If speech fails, the banner remains available. Use headphones to keep playback out of the microphone.
+
+Joyride encrypts the personal key using Android Keystore. Leave the key blank to keep a saved key, enter a replacement to change it, or choose **Remove key**. Signing out or switching accounts also clears the saved key. Removing it from Joyride does not revoke it at OpenAI.
+
+### Shortcuts
 
 To launch from Quick Settings, open the **•••** menu, choose **Add to Quick Settings**, and confirm. Tap the Joyride tile to start a session. When it shows **Active**, tap it again to stop sharing.
 

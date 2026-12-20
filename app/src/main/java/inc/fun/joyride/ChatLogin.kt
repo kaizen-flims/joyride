@@ -168,7 +168,10 @@ class ChatLogin(context: Context) {
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(Cipher.ENCRYPT_MODE, key())
             val bytes = cipher.iv + cipher.doFinal(auth.toString().toByteArray())
-            check(store.edit().putString("session", Base64.encodeToString(bytes, Base64.NO_WRAP)).commit())
+            val edit = store.edit().putString("session", Base64.encodeToString(bytes, Base64.NO_WRAP))
+            // A newly selected account must never inherit another user's billable speech key.
+            if (refreshing == null) edit.remove(VoiceSettings.KEY).remove(VoiceSettings.VOICE)
+            check(edit.commit())
             return access
         } finally { request.disconnect() }
     }
